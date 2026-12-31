@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { lstat, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { once } from 'node:events'
+import { chromium } from 'playwright'
+
+const expected = [
+  'index.html', 'en/index.html', 'app.js', 'style.css', 'stack.svg', 'mark.svg',
+  'apple-touch-icon.png', 'favicon.ico', 'product-en.png', 'product-ru.png'
+]
+const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css',
+  svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon' }
+const files = new Map()
+const digest = createHash('sha256')
+assert((await lstat('public')).isDirectory())
+assert((await lstat('public/en')).isDirectory())
+assert.deepEqual((await readdir('public', {recursive:true})).sort(), ['en', ...expected].sort())
+for (const name of expected.sort()) {
+  const path = 'public/' + name
+  const file = await lstat(path)
+  assert(file.isFile() && file.nlink === 1 && file.size > 0, path)
+  const data = await readFile(path)
+  files.set('/' + name, data)
+  digest.update(name + '\0').update(createHash('sha256').update(data).digest())
+}
+console.log('Public files SHA-256:', digest.digest('hex'))
+const server = createServer((req, res) => {
+  const path = new URL(req.url, 'http://localhost').pathname.replace(/\/$/, '/index.html')
+  const data = files.get(path)
+  if (!data) return res.writeHead(404).end()
+  res.writeHead(200, {'Content-Type': types[path.split('.').at(-1)]}).end(data)
+})
+server.listen(0, '127.0.0.1')
+await once(server, 'listening')
+const origin = 'http://127.0.0.1:' + server.address().port
+const external = new Set()
+const errors = []
+let browser
+try {
+  browser = await chromium.launch()
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    const page = await browser.newPage({viewport: {width, height: 900}})
+    page.setDefaultTimeout(5000)
+    page.on('pageerror', err => errors.push(err.message))
+    page.on('response', r => { if (!r.ok()) errors.push(r.url()) })
+    for (const lang of ['ru', 'en']) {
+      const path = lang === 'ru' ? '/' : '/en/'
+      await page.goto(origin + path)
+      assert.equal(await page.locator('html').getAttribute('lang'), lang)
+      assert.equal(await page.locator('[data-install]').getAttribute('href'),
+        'https://docs.mcphere.ru/' + lang + '/oss/0.1/installation/')
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      const links = await page.locator('a').evaluateAll(nodes => nodes.map(a => a.href))
+      for (const link of links) {
+        const url = new URL(link)
+        if (url.origin !== origin) {
+          assert(['https://docs.mcphere.ru','https://github.com'].includes(url.origin), link)
+          external.add(link)
+        } else {
+          if (url.hash) assert.equal(await page.locator(url.hash).count(), 1)
+          assert(files.has(url.pathname.replace(/\/$/, '/index.html')), link)
+        }
+      }
+      const icons = await page.locator('link[rel="icon"],link[rel="apple-touch-icon"]').evaluateAll(
+        nodes => nodes.map(a => a.href))
+      assert.deepEqual(icons, ['favicon.ico','mark.svg','apple-touch-icon.png'].map(f => origin+'/'+f))
+      if (width === 320) {
+        for (const url of icons) assert.equal((await page.request.get(url)).status(), 200)
+        const image = new URL(await page.locator('meta[property="og:image"]').getAttribute('content'))
+        assert.deepEqual(await page.evaluate(async src => {
+          const img = new Image()
+          img.src = src
+          await img.decode()
+          return [img.width, img.height]
+        }, image.pathname), [1200, 630])
+      }
+      if ([390,1440].includes(width)) {
+        await mkdir('dist', {recursive:true})
+        await page.screenshot({path:'dist/' + lang + '-' + width + '.png', fullPage:true})
+      }
+      const toggle = page.getByRole('switch')
+      for (let i=0; i<12 && !await toggle.evaluate(el => el === document.activeElement); i++) {
+        await page.keyboard.press('Tab')
+      }
+      assert(await toggle.evaluate(el => el.matches(':focus-visible')))
+      for (const key of ['Space','Enter']) {
+        await page.keyboard.press(key)
+        const active = key === 'Space'
+        assert.equal(await toggle.getAttribute('aria-checked'), String(active))
+        assert.equal(await page.locator('#write').isHidden(), active)
+        assert.equal(await page.locator('#reason').isVisible(), active)
+        assert.equal(await page.locator('article:visible').count(), active ? 1 : 2)
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      }
+      await page.locator('.start').press('Enter')
+      await page.waitForURL(origin + path + '#compare')
+      const other = lang === 'ru' ? '/en/' : '/'
+      await page.locator('#lang').press('Enter')
+      await page.waitForURL(origin + other + '#compare')
+      await page.reload()
+      assert.equal(await page.locator('html').getAttribute('lang'), lang === 'ru' ? 'en' : 'ru')
+    }
+    await page.close()
+    console.log(width, 'RU/EN passed')
+  }
+  const page = await browser.newPage()
+  await page.goto(origin + '/?lang=en&ref=example#compare')
+  await page.waitForURL(origin + '/en/?ref=example#compare', {timeout:5000})
+  assert.deepEqual(errors, [])
+  if (process.env.CHECK_EXTERNAL === '1') {
+    for (const url of external) {
+      const response = await page.request.get(url, {timeout:15000})
+      assert.equal(response.status(), 200, url)
+      assert.match(await response.text(), /MCPHere/i)
+      console.log(response.status(), url)
+    }
+  }
+} finally {
+  await browser?.close()
+  server.close()
+}
+
+// Export only the bytes served to the browser tests, never the source tree.
+if (process.argv.includes('--export')) {
+  const output = await mkdtemp('dist/site-')
+  await mkdir(output + '/en')
+  for (const [path, data] of files) {
+    await writeFile(output + path, data, {flag: 'wx'})
+  }
+  console.log('Static site exported to', output)
+}
