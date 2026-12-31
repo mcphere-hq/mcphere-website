@@ -12,7 +12,7 @@ This project owns the public product site for MCPHere. Its first page will help 
 
 ## First milestone
 
-The static preview lives in `public/` and needs no build step. From the project root, run `python3 -m http.server 56810 --bind 127.0.0.1 --directory public`. Open [Russian](http://127.0.0.1:56810/) or [English](http://127.0.0.1:56810/en/). No deployment is configured. See the [delivery plan](PLAN.md) and [contributor instructions](AGENTS.md).
+The static preview lives in `public/` and needs no build step. From the project root, run `python3 -m http.server 56810 --bind 127.0.0.1 --directory public`. Open [Russian](http://127.0.0.1:56810/) or [English](http://127.0.0.1:56810/en/). Publication is a separate manual action. See the [delivery plan](PLAN.md) and [contributor instructions](AGENTS.md).
 
 The preview uses a local interactive example. Live search and catalog results depend on a public API and a separate review of which records can appear.
 
@@ -22,10 +22,10 @@ Edit homepage.html and run `python3 scripts/build.py` to refresh both static pag
 
 ## Release checks
 
-Use Node.js 26 and Python 3. Run `npm ci --ignore-scripts`, then `npx --no-install playwright install chromium --only-shell`. Run `npm test` locally or `CHECK_EXTERNAL=1 npm test` to include the documentation and GitHub links. The checks use a temporary loopback server and write screenshots to dist/. Only the ten allowlisted files under public/ are eligible for hosting. The digest covers sorted relative paths, a NUL separator after each path, and the corresponding binary SHA-256 file hashes. The preview workflow has no deployment step.
+Use Node.js 26 and Python 3. Run `npm ci --ignore-scripts`, then `npx --no-install playwright install chromium --only-shell`. Run `npm test` locally or `CHECK_EXTERNAL=1 npm test` to include the documentation and GitHub links. The checks use a temporary loopback server and write screenshots to dist/. Only the ten allowlisted files under public/ are eligible for hosting. The digest covers sorted relative paths, a NUL separator after each path, and the corresponding binary SHA-256 file hashes. Push and pull request runs only verify the site.
 
-## Hosting decision
+## GitHub Pages
 
-Keep development and website issues in this private repository. Use a separate public repository at `mcphere-hq/mcphere-hq.github.io` with independent Git history. The primary host is `mcphere.ru`. Redirect `www.mcphere.ru` to the same path and query on the primary host. The documentation site retains its own Pages configuration.
+This public repository owns both source and deployment. Keep internal planning off public issues. The primary host is `mcphere.ru`. Verify that `www.mcphere.ru` redirects to the same path and query. The documentation site has its own Pages configuration.
 
-Run `CHECK_EXTERNAL=1 npm run package:site` to test and export the exact reviewed bytes into a fresh directory under `dist/`. Compare the printed digest with the reviewed candidate. Copy only that directory's contents into the public checkout. Keep any hosting configuration such as CNAME separate. Never mirror the source repository or upload the entire dist directory. See PLAN.md for rollback.
+After approval, run **Website checks and publication** manually on main with **Publish** selected. The workflow tests both languages and uploads only the ten static files exported by `npm run package:site`. Keep the custom domain in Pages settings. Verify the deploy job, HTTPS, both locales, images and redirects. For recovery, restore the reviewed public files from a known good revision on main, retest and publish again.

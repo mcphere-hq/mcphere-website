@@ -11,7 +11,7 @@ Acceptance requires a visitor to identify the read-only profile, switch language
 
 ## 2. Publication review
 
-Use the approved split between private development and public static hosting. Check HTTPS on both hosts and verify that paths and query strings survive a single redirect. Preview the exact build and record the recovery procedure before requesting approval to publish.
+Publish directly from this public repository using GitHub Actions. Keep the Website project board private. Check HTTPS on both hosts and verify that paths and query strings survive a single redirect. Preview the exact build and record the recovery procedure before requesting approval to publish.
 
 ## 3. Catalog integration
 
@@ -28,11 +28,15 @@ Track each WEB key on the [private website board](https://github.com/orgs/mcpher
 | [WEB-03](https://github.com/mcphere-hq/mcphere-website/issues/3) | Static homepage | P1 | Tested locally | Apply the cobalt palette and shared mark. Verify the header, SVG, ICO and touch icon. Check the avatar crop and export sizes in the [asset inventory](brand/README.md). |
 | [WEB-04](https://github.com/mcphere-hq/mcphere-website/issues/4) | Publication review | P1 | Done | Automate checks for mobile and desktop widths, keyboard navigation, language switching, favicon requests and broken links. |
 | [WEB-05](https://github.com/mcphere-hq/mcphere-website/issues/5) | Publication review | P0 | Done | Review the public file list and preview the exact revision with its recovery procedure. Record the hosting and canonical URL decision before publication. |
-| [WEB-06](https://github.com/mcphere-hq/mcphere-website/issues/6) | Publication review | P0 | Todo | After approval, publish the reviewed site. Verify HTTPS, canonical host and any approved www redirect including path and query preservation. |
+| [WEB-06](https://github.com/mcphere-hq/mcphere-website/issues/6) | Publication review | P0 | In Progress | After approval, publish the reviewed site. Verify HTTPS, canonical host and any approved www redirect including path and query preservation. |
 | [WEB-07](https://github.com/mcphere-hq/mcphere-website/issues/7) | Catalog integration | P1 | Todo | Agree on the public data contract. Test search, comparison, direct lookups, empty results and failures before enabling live results. |
 | [WEB-08](https://github.com/mcphere-hq/mcphere-website/issues/8) | Publication review | P1 | Done | Serve localized social cards in static HTML. Check both images and canonical URLs. |
 
-### Candidate verification on 2027-01-01
+### Direct publication on 2027-01-01
+
+WEB-06 supersedes the earlier two-repository plan. Keep the reviewed file digest and migrate mcphere.ru to this repository. Verify the website, www redirect, TLS and independent documentation domain before retiring the old site. If the switch fails, restore the previous Pages binding and verify the original deployment. The GitHub Pages DNS targets stay the same.
+
+### Historical candidate verification on 2027-01-01
 
 [Website CI](https://github.com/mcphere-hq/mcphere-website/actions/runs/53045146632) passed on signed revision `75c2c50`. Its public directory matches the complete [preview tree](https://github.com/mcphere-hq/mcphere-hq.github.io/tree/7abc212) in the separate public repository. GitHub automatically selected its empty main branch for Pages and rejected deactivation (HTTP 422). The default site returned 404. Updating public main will trigger publishing. WEB-06 requires approval before that update or DNS changes.
 
@@ -40,7 +44,7 @@ WEB-04 passed three Chromium runs at 320, 390, 768, 1024 and 1440 pixels in each
 
 WEB-05 reviewed the static files from `6758783` with the checks in `87713e7`. The ten files in public/ have manifest SHA-256 `80154d256977b7a2223b5591b45029df8d6604aa95b08375786a56d2c518a14d`. Reproduce the digest with npm test and match it to the signed revision before deploying. Screenshots are local in dist/. The private repository has Pages disabled and the organization uses GitHub Free.
 
-Hosting approved on 2027-01-01. Keep mcphere-website private. Publish only reviewed static files to mcphere-hq/mcphere-hq.github.io with independent history. Repository creation, publishing and DNS changes are separate operations. See [Pages availability](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Use https://mcphere.ru/ as canonical and check www redirects with /en/?ref=example. Leave docs.mcphere.ru untouched. Record current DNS and TTL before cutover. If the first launch fails, restore the previous apex and www records before removing the domain binding. For later regressions, redeploy the last verified file set and repeat HTTPS, redirect and page checks.
+The first deployment used a separate static repository. This approach has been superseded. See [Pages availability](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Use https://mcphere.ru/ as canonical and check www redirects with /en/?ref=example. Leave docs.mcphere.ru untouched. Record current DNS and TTL before cutover. If the first launch fails, restore the previous apex and www records before removing the domain binding. For later regressions, redeploy the last verified file set and repeat HTTPS, redirect and page checks.
 
 WEB-08 passed static checks and Chromium tests at 320, 390 and 1440 pixels. Both language routes, the legacy query, keyboard filtering, installation links and PNG decoding passed. CI passed. Publication is tracked in WEB-06.
 
