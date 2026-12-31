@@ -6,41 +6,31 @@ toggle.onclick = () => {
   document.querySelector('#reason').hidden = !active
 }
 
-const lang = document.querySelector('#lang')
-const copy = document.querySelectorAll('[data-en]')
-copy.forEach(el => { el.dataset.ru = el.textContent })
-function setLanguage(en) {
-  const locale = en ? 'en' : 'ru'
-  document.documentElement.lang = locale
-  document.title = en ? 'MCPHere — MCP server catalog' : 'MCPHere — Каталог MCP-серверов'
-  lang.lang = en ? 'ru' : 'en'
-  lang.textContent = lang.lang.toUpperCase()
-  copy.forEach(el => { el.textContent = el.dataset[locale] })
-  const base = 'https://github.com/mcphere-hq/mcphere/blob/main/'
-  document.querySelectorAll('[data-guide]').forEach(el => {
-    el.href = base + (en ? 'README.md' : 'README.ru.md')
-  })
-  document.querySelector('[data-install]').href = base + 'docs/' + locale + '/oss/installation.md'
-}
 const params = new URLSearchParams(location.search)
-function updateURL() {
-  const query = params.toString()
-  history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + location.hash)
+if (params.has('lang')) {
+  const destination = new URL(params.get('lang') === 'en' ? '/en/' : '/', location.origin)
+  params.delete('lang')
+  destination.search = params.toString()
+  destination.hash = location.hash
+  location.replace(destination)
 }
-setLanguage(params.get('lang') === 'en')
-lang.onclick = () => {
-  const en = lang.lang === 'en'
-  setLanguage(en)
-  if (en) params.set('lang', 'en')
-  else params.delete('lang')
-  updateURL()
+
+const languageLink = document.querySelector('#lang')
+function syncLanguageLink() {
+  const target = new URL(languageLink.href)
+  target.search = params.toString()
+  target.hash = location.hash
+  languageLink.href = target.href
 }
+syncLanguageLink()
+window.addEventListener('hashchange', syncLanguageLink)
+languageLink.addEventListener('click', syncLanguageLink)
 
 const palette = document.querySelector('#palette')
 const choices = [...palette.querySelectorAll('button')]
 function preview(color) {
   document.documentElement.dataset.color = color
-  document.querySelector('.hero img').src = 'stack.svg#' + color
+  document.querySelector('.hero img').src = '/stack.svg#' + color
   choices.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.theme === color)))
 }
 if (choices.some(button => button.dataset.theme === params.get('theme'))) {
@@ -50,7 +40,8 @@ if (choices.some(button => button.dataset.theme === params.get('theme'))) {
     button.onclick = () => {
       params.set('theme', button.dataset.theme)
       preview(button.dataset.theme)
-      updateURL()
+      history.replaceState(null, '', location.pathname + '?' + params + location.hash)
+      syncLanguageLink()
     }
   })
 }
