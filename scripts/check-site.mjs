@@ -124,6 +124,15 @@ try {
   if (process.env.CHECK_EXTERNAL === '1') {
     for (const url of external) {
       const response = await page.request.get(url, {timeout:15000})
+      // GitHub sometimes rate-limits the HTML file viewer on hosted runners.
+      const file = url.match(/^https:\/\/github\.com\/mcphere-hq\/mcphere\/blob\/main\/(LICENSE|SECURITY\.md)$/)?.[1]
+      if (response.status() === 429 && file) {
+        const source = await page.request.get('https://raw.githubusercontent.com/mcphere-hq/mcphere/main/' + file, {timeout:15000})
+        assert.equal(source.status(), 200, url)
+        assert.match(await source.text(), file === 'LICENSE' ? /Apache License\s+Version 2\.0/ : /Report privately/i)
+        console.log('Verified source after GitHub HTTP 429', url)
+        continue
+      }
       assert.equal(response.status(), 200, url)
       assert.match(await response.text(), /MCPHere/i)
       console.log(response.status(), url)
