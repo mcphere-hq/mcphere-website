@@ -83,7 +83,7 @@ for(const [lang,{data,body}] of Object.entries(posts)){
     <aside class="toc"><strong>${contents}</strong>${links}</aside></div>`
   const card=`<a class="post" href="${link}"><div class="art">${img}</div><div class="summary">
     ${meta}<h2>${title}</h2><p>${description}</p>
-    <span class="read">${en?'Read article':'Читать статью'} <span>→</span></span></div></a>`
+    <span class="read"><span class="read-label">${en?'Read article':'Читать статью'}</span><span aria-hidden="true">→</span></span></div></a>`
   const list=`<div class="wrap listing"><h1>${label} MCPHere</h1>
     <p>${en?'How we test MCP servers and build the catalog.':'Как мы проверяем MCP-серверы и разрабатываем каталог.'}</p>${card}</div>`
   await mkdir(root+link,{recursive:true})
