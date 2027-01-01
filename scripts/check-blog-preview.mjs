@@ -61,6 +61,15 @@ try {
       await post.press('Enter')
       await page.waitForURL(base+'blog/*/')
       await check(lang,'article')
+      if (lang==='ru' && page.url().endsWith('/blog/why-mcphere/')) {
+        const vc = page.locator('.lead .wrap > .elsewhere a', {hasText:'VC.ru'})
+        assert.equal(await vc.count(),1)
+        const gap=await page.locator('.lead .elsewhere').evaluate(el=>
+          el.closest('.lead').getBoundingClientRect().bottom-el.getBoundingClientRect().bottom)
+        assert.ok(gap>=19 && gap<=22, 'Platform links should sit near the hero bottom')
+        assert.match(await vc.getAttribute('href'), /^https:\/\/vc\.ru\/letenkov\/3368774-/)
+        assert.equal(await vc.evaluate(a=>getComputedStyle(a).textDecorationLine),'underline')
+      }
       const desktop = width>980
       if(!desktop) await page.locator('summary').press('Enter')
       await page.locator(desktop?'.toc a':'.contents a').first().press('Enter')

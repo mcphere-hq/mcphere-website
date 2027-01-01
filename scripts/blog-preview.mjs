@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import {readFile, writeFile, mkdir, cp, mkdtemp, copyFile} from 'node:fs/promises'
 import {spawn} from 'node:child_process'
 import {readPost, firstPost, rss, sitemap, blogHead} from './blog-meta.mjs'
@@ -18,6 +19,8 @@ const root=await mkdtemp('dist/preview-')
 if (!release) await cp('public',root,{recursive:true})
 else await writeFile(root+'/sitemap.xml',sitemap())
 for(const file of ['blog.css','reading.js',...(slug === firstPost ? [] : ['permissions.svg'])])await copyFile('blog/'+file,root+'/'+file)
+const cssVersion=createHash('sha256').update(await readFile(root+'/blog.css')).digest('hex').slice(0,12)
+const blogStyle=`<link rel="stylesheet" href="/blog.css?v=${cssVersion}">`
 const posts={}
 for(const lang of ['ru','en']){
   const dir = release ? 'content/blog/' : 'drafts/'
@@ -50,7 +53,7 @@ for(const [lang,{data,body}] of Object.entries(posts)){
       <meta name="viewport" content="width=device-width, initial-scale=1">
       ${release ? blogHead(data,path,path===link) : robots}${feed}<title>${heading} · MCPHere</title>
       <link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
-      <link rel="stylesheet" href="/blog.css"><script defer src="/reading.js"></script></head>
+      ${blogStyle}<script defer src="/reading.js"></script></head>
       <body class="journal-page" id="top"><header>${menu}</header><main>${main}</main>
       <footer class="wrap"><a href="${base}">MCPHere OSS</a>
       <a href="https://docs.mcphere.ru/${lang}/">${en?'Documentation':'Документация'} ↗</a></footer></body></html>`
@@ -64,8 +67,15 @@ for(const [lang,{data,body}] of Object.entries(posts)){
     .replace(/<p>(<a [^\n]+<\/a>)<\/p>\s*$/, (paragraph, links) =>
       links.includes('</a> · <a ') ? '<div class="resources">'+links.replaceAll('</a> · <a ', '</a><a ')+'</div>' : paragraph)
   const back=`<a class="back" href="${blog}">←  ${en?'All posts':'Все статьи'}</a>`
+  const platforms=Object.entries(data.platforms || {}).map(([name,url])=>{
+    if(new URL(url).protocol!=='https:') throw Error('Expected HTTPS platform link')
+    return `<span>·&nbsp;<a href="${esc(url)}">${esc(name)}</a></span>`
+  })
+  const elsewhere=platforms.length
+    ? `<p class="elsewhere">${en?'Read elsewhere':'Читать на других площадках'} ${platforms.join(' ')}</p>`
+    : ''
   const hero=`<div class="meter"></div><div class="lead"><div class="wrap">
-    <div>${back}${meta}<h1>${title}</h1><p>${description}</p></div>${img}</div></div>`
+    <div>${back}${meta}<h1>${title}</h1><p>${description}</p></div>${img}${elsewhere}</div></div>`
   const contents=en?'In this article':'В этой статье'
   const links=headings.join('')
   const story=`<div class="story wrap"><div class="prose">
@@ -85,7 +95,7 @@ for(const [lang,{data,body}] of Object.entries(posts)){
   }
   await writeFile(root+link+'index.html',doc(link,title,hero+story))
   await writeFile(root+blog+'index.html',doc(blog,label,list))
-  const preview=home.replace('</head>',(release ? feed : robots)+'<link rel="stylesheet" href="/blog.css"></head>')
+  const preview=home.replace('</head>',(release ? feed : robots)+blogStyle+'</head>')
     .replace('<a id="lang"', '<a class="journal" href="'+blog+'">'+label+'</a><a id="lang"')
     .replace('</main>',`<section class="recent wrap"><div class="section-title">
       <h2>${en?'From the blog':'Из блога'}</h2><a href="${blog}">${en?'All posts':'Все статьи'} →</a></div>${card.replaceAll('h2>', 'h3>')}</section></main>`)

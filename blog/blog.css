@@ -104,3 +104,8 @@ html{scrollbar-gutter:stable}
 .resources a::after{content:" ↗";font-size:.85em}
 .resources+.end{margin-top:24px}
 @media(max-width:520px){.resources{gap:6px 16px}.resources a{font-size:14px}}
+.lead .wrap:has(>.elsewhere){padding-bottom:20px;row-gap:12px}
+.lead .elsewhere{grid-column:1/-1;align-self:start;margin:0;font-size:clamp(15px,1.2vw,17px);font-weight:400;color:var(--ink);text-wrap:pretty}
+.elsewhere span{white-space:nowrap}
+.elsewhere a{color:var(--button);font-weight:inherit;text-decoration:underline;text-underline-offset:3px}
+.elsewhere a:hover{color:var(--hover)}

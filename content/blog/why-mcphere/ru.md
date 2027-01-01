@@ -5,6 +5,10 @@ status: published
 title: "Зачем я делаю MCPHere"
 description: "В демо MCPHere есть тест, который упадёт, если поиск по слову «почта» найдёт почту. Я сам добавил её в каталог и сам же слежу за тем, чтобы она там иногда не находилась."
 category: Engineering
+platforms:
+  Medium: https://medium.com/@letenkov/зачем-я-делаю-mcphere-c2e6542b1738
+  Хабр: https://habr.com/ru/articles/1127450/
+  VC.ru: https://vc.ru/letenkov/3368774-zachem-ispolzovat-mcphere-dlya-poiska-dokumentov
 tags: [MCP, MCPHere]
 author: MCPHere
 published_at: "2027-01-01T14:48:00Z"
