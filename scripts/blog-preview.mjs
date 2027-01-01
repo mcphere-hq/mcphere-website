@@ -52,7 +52,7 @@ for(const [lang,{data,body}] of Object.entries(posts)){
     return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       ${release ? blogHead(data,path,path===link) : robots}${feed}<title>${heading} · MCPHere</title>
-      <link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
+      <link rel="icon" href="/mark.svg">${home.match(/<link rel="stylesheet" href="\/style\.css\?v=[a-f0-9]{12}">/)[0]}
       ${blogStyle}<script defer src="/reading.js"></script></head>
       <body class="journal-page" id="top"><header>${menu}</header><main>${main}</main>
       ${home.match(/<footer[\s\S]*?<\/footer>/)[0]}</body></html>`

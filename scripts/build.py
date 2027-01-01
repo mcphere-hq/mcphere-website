@@ -1,4 +1,5 @@
 """Generate both static entry points, or verify them without writing files."""
+from hashlib import sha256
 from pathlib import Path
 import re
 import sys
@@ -6,6 +7,7 @@ import sys
 root = Path(__file__).resolve().parents[1]
 template = (root / 'homepage.html').read_text()
 origin = 'https://mcphere.ru/'
+style_version = sha256((root / 'public/style.css').read_bytes()).hexdigest()[:12]
 
 
 def render(lang):
@@ -29,6 +31,7 @@ def render(lang):
         attr = 'property' if key.startswith('og:') else 'name'
         head.append(f'<meta {attr}="{key}" content="{value}">')
     html = template.replace('<!-- metadata -->', '\n'.join(head))
+    html = html.replace('{{style_version}}', style_version)
     if en:
         html = html.replace('<html lang="ru">', '<html lang="en">')
         html = html.replace('href="/en/" lang="en">EN', 'href="/" lang="ru">RU')

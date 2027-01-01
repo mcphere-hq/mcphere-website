@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
-import {mkdir} from 'node:fs/promises'
+import {mkdir, readFile} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
+
+const styleVersion = createHash('sha256').update(await readFile('public/style.css')).digest('hex').slice(0,12)
 
 const release = process.argv.includes('--release')
 const port = Number(process.env.PORT || 56814)
@@ -18,6 +21,8 @@ try {
     async function check(lang, name) {
       await page.waitForLoadState('load')
       assert.equal(await page.locator('html').getAttribute('lang'), lang)
+      assert.equal(await page.locator('link[href^="/style.css"]').getAttribute('href'), '/style.css?v='+styleVersion)
+      assert.equal(await page.locator('.footer-contacts').evaluate(el => getComputedStyle(el).display), 'flex')
       assert.deepEqual(await page.locator('.footer-contacts a').evaluateAll(links => links.map(a => [a.textContent, a.href])),
         ['hello', 'support', 'security'].map(name => [name+'@mcphere.ru', 'mailto:'+name+'@mcphere.ru']))
       assert.deepEqual(await page.locator('.footer-legal a').allTextContents(),
