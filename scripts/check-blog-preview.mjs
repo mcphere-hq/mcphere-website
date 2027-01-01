@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {published} from './blog-meta.mjs'
 import {chromium} from 'playwright'
 import {mkdir, readFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
@@ -35,8 +36,9 @@ try {
         assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'),'summary_large_image')
         if (name!=='home') {
           const image = await page.locator('meta[property="og:image"]').getAttribute('content')
-          assert.equal(image,'https://mcphere.ru/blog/why-mcphere/'+lang+'.png')
-          assert.equal(await page.locator('time').count(),1)
+          const slug = name==='blog' ? published[0] : path.split('/').at(-2)
+          assert.equal(image,'https://mcphere.ru/blog/'+slug+'/'+lang+'.png')
+          assert.equal(await page.locator('time').count(),name==='blog'?published.length:1)
           assert.equal(await page.locator('link[hreflang]').count(),2)
         }
         if(width===320 && name==='home') {
@@ -45,7 +47,7 @@ try {
             assert(response.ok())
             const xml = await response.text()
             assert(await page.evaluate(text => !new DOMParser().parseFromString(text,'application/xml').querySelector('parsererror'),xml))
-            assert(xml.includes('why-mcphere/'))
+            for (const slug of published) assert(xml.includes('/blog/'+slug+'/'))
           }
         }
       }
@@ -65,11 +67,16 @@ try {
       await page.locator('.journal').press('Enter')
       await page.waitForURL(base+'blog/')
       await check(lang,'blog')
-      const post = page.locator('.post')
-      assert.equal(await post.getAttribute('href'), homePost)
+      const cards = page.locator('.post')
+      assert.equal(await cards.first().getAttribute('href'), homePost)
+      if(release) assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(a=>a.href)),
+        published.map(slug=>base+'blog/'+slug+'/'))
+      for(let index=0;index<(release ? published.length : 1);index++){
+      if(index) await page.goto(base+'blog/')
+      const post = cards.nth(index)
       await post.press('Enter')
       await page.waitForURL(base+'blog/*/')
-      await check(lang,'article')
+      await check(lang,index?'article-'+index:'article')
       if (lang==='ru' && page.url().endsWith('/blog/why-mcphere/')) {
         const vc = page.locator('.lead .wrap > .elsewhere a', {hasText:'VC.ru'})
         assert.equal(await vc.count(),1)
@@ -85,8 +92,9 @@ try {
       await page.waitForURL('**/#section-1')
       if(desktop) await page.locator('.toc [aria-current="location"][href="#section-1"]').waitFor()
       await page.locator('#lang').press('Enter')
-      await page.waitForURL(origin+(lang==='ru'?'/en/':'/')+'blog/*/')
+      await page.waitForURL(origin+(lang==='ru'?'/en/':'/')+'blog/'+(release?published[index]:'*')+'/')
       assert.equal(await page.locator('html').getAttribute('lang'), lang==='ru'?'en':'ru')
+      }
     }
     await page.close()
     console.log(width,'RU/EN passed')

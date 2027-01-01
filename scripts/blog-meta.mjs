@@ -5,6 +5,9 @@ import MarkdownIt from 'markdown-it'
 const escape = new MarkdownIt().utils.escapeHtml
 const origin = 'https://mcphere.ru'
 export const firstPost = 'why-mcphere'
+// Newest first. Only these reviewed bilingual pairs may enter the public export.
+export const published = ['verified-permissions', firstPost]
+assert.equal(new Set(published).size, published.length)
 
 export function readPost(raw, lang, slug, release) {
   const [,meta,body] = raw.match(/^---\n([\s\S]+?)\n---\n([\s\S]+)$/)
@@ -13,7 +16,7 @@ export function readPost(raw, lang, slug, release) {
   assert.equal(data.slug, slug)
   assert.equal(data.status, release ? 'published' : 'draft')
   if (release) {
-    assert.equal(slug, firstPost)
+    assert(published.includes(slug))
     for (const key of ['title','description','author','cover_alt','category','published_at'])
       assert(typeof data[key] === 'string' && data[key].trim(), key)
     assert(data.tags?.length && body.trim().startsWith('# '+data.title+'\n'))
@@ -49,21 +52,24 @@ export function blogHead(data, path, article) {
   ].join('\n')
 }
 
-export function rss(base, data) {
+export function rss(base, posts) {
   const blog = origin+base+'blog/'
-  const url = blog+data.slug+'/'
+  const lang = posts[0].lang
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-<title>${data.lang==='ru'?'Блог MCPHere':'MCPHere Blog'}</title>
-<link>${blog}</link><language>${data.lang}</language>
+<title>${lang==='ru'?'Блог MCPHere':'MCPHere Blog'}</title>
+<link>${blog}</link><language>${lang}</language>
 <description>MCPHere OSS</description>
-<item><title>${escape(data.title)}</title><link>${url}</link><guid>${url}</guid>
+${posts.map(data => {
+  const url = blog+data.slug+'/'
+  return `<item><title>${escape(data.title)}</title><link>${url}</link><guid>${url}</guid>
 <description>${escape(data.description)}</description>
-<pubDate>${new Date(data.published_at).toUTCString()}</pubDate></item>
+<pubDate>${new Date(data.published_at).toUTCString()}</pubDate></item>`
+}).join('\n')}
 </channel></rss>`
 }
 export function sitemap() {
-  const urls = ['/','/en/'].flatMap(base=>[base,base+'blog/',base+'blog/'+firstPost+'/'])
+  const urls = ['/','/en/'].flatMap(base=>[base,base+'blog/',...published.map(slug=>base+'blog/'+slug+'/')])
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
     urls.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('\n')+'</urlset>'
 }

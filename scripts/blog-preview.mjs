@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto'
 import {readFile, writeFile, mkdir, cp, mkdtemp, copyFile} from 'node:fs/promises'
 import {spawn} from 'node:child_process'
-import {readPost, firstPost, rss, sitemap, blogHead} from './blog-meta.mjs'
+import {readPost, firstPost, published, rss, sitemap, blogHead} from './blog-meta.mjs'
 import MarkdownIt from 'markdown-it'
 import hljs from 'highlight.js/lib/core'
 import python from 'highlight.js/lib/languages/python'
@@ -12,15 +12,18 @@ hljs.registerLanguage('http',http)
 const md=new MarkdownIt({html:false,highlight:(code,lang)=>hljs.getLanguage(lang)?hljs.highlight(code,{language:lang}).value:''})
 const esc=md.utils.escapeHtml
 const release = process.argv[2] === '--release'
-const slug = release ? firstPost : process.argv[2] || firstPost
+const slugs = release ? published : [process.argv[2] || firstPost]
+for (const slug of slugs)
 if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw Error('Invalid slug')
 await mkdir('dist',{recursive:true})
 const root=await mkdtemp('dist/preview-')
 if (!release) await cp('public',root,{recursive:true})
 else await writeFile(root+'/sitemap.xml',sitemap())
-for(const file of ['blog.css','reading.js',...(slug === firstPost ? [] : ['permissions.svg'])])await copyFile('blog/'+file,root+'/'+file)
+for(const file of ['blog.css','reading.js',...(slugs.includes('verified-permissions') ? ['permissions.svg'] : [])])await copyFile('blog/'+file,root+'/'+file)
 const cssVersion=createHash('sha256').update(await readFile(root+'/blog.css')).digest('hex').slice(0,12)
 const blogStyle=`<link rel="stylesheet" href="/blog.css?v=${cssVersion}">`
+const entries = {ru:[], en:[]}
+for (const slug of slugs) {
 const posts={}
 for(const lang of ['ru','en']){
   const dir = release ? 'content/blog/' : 'drafts/'
@@ -85,15 +88,18 @@ for(const [lang,{data,body}] of Object.entries(posts)){
   const card=`<a class="post" href="${link}"><div class="art">${img}</div><div class="summary">
     ${meta}<h2>${title}</h2><p>${description}</p>
     <span class="read"><span class="read-label">${en?'Read article':'Читать статью'}</span><span aria-hidden="true">→</span></span></div></a>`
-  const list=`<div class="wrap listing"><h1>${label} MCPHere</h1>
-    <p>${en?'How we test MCP servers and build the catalog.':'Как мы проверяем MCP-серверы и разрабатываем каталог.'}</p>${card}</div>`
   await mkdir(root+link,{recursive:true})
-  if (release) {
-    await writeFile(root+blog+'rss.xml',rss(base,data))
-    if (!en) for(const locale of ['ru','en'])
-      await copyFile('content/blog/'+slug+'/'+locale+'.png',root+link+locale+'.png')
-  }
   await writeFile(root+link+'index.html',doc(link,title,hero+story))
+  if (release && !en) for(const locale of ['ru','en'])
+    await copyFile('content/blog/'+slug+'/'+locale+'.png',root+link+locale+'.png')
+  entries[lang].push({data,card,doc,blog,base,home,label,feed,robots,en})
+}
+}
+for(const items of Object.values(entries)){
+  const {card,doc,blog,base,home,label,feed,robots,en}=items[0]
+  const list=`<div class="wrap listing"><h1>${label} MCPHere</h1>
+    <p>${en?'How we test MCP servers and build the catalog.':'Как мы проверяем MCP-серверы и разрабатываем каталог.'}</p>${items.map(item=>item.card).join('')}</div>`
+  if (release) await writeFile(root+blog+'rss.xml',rss(base,items.map(item=>item.data)))
   await writeFile(root+blog+'index.html',doc(blog,label,list))
   const preview=home.replace('</head>',(release ? feed : robots)+blogStyle+'</head>')
     .replace('<a id="lang"', '<a class="journal" href="'+blog+'">'+label+'</a><a id="lang"')

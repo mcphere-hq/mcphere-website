@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="340" viewBox="0 0 510 340" fill="none">
+<defs>
+ <linearGradient id="top" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c1d9ff"/></linearGradient>
+ <linearGradient id="blue" x1="0" x2=".8" y2="1"><stop stop-color="#6199ff"/><stop offset=".48" stop-color="#2a67f9"/><stop offset="1" stop-color="#0d3ac0"/></linearGradient>
+ <linearGradient id="side"><stop stop-color="#a8cbff"/><stop offset=".49" stop-color="#779fec"/><stop offset=".52" stop-color="#527ff3"/><stop offset="1" stop-color="#9abbff"/></linearGradient>
+ <filter id="shadow" x="-60%" y="-70%" width="220%" height="260%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#174cbd" flood-opacity=".19"/></filter>
+ <path id="tile" d="M96 204Q82 197 96 190L241 123Q255 116 269 123L414 190Q428 197 414 204L269 272Q255 279 241 272Z"/>
+ <g id="layer"><path d="M89 197V211Q89 215 96 218L241 286Q255 293 269 286L414 218Q421 215 421 211V197Z" fill="url(#side)"/><use href="#tile" fill="url(#top)" stroke="white" stroke-width="2"/></g>
+ <path id="shield" d="M255 32Q290 56 342 62V120C342 180 303 209 255 232C207 209 168 180 168 120V62Q220 56 255 32Z"/>
+</defs>
+<g stroke="#86affd" stroke-width="1.5" stroke-dasharray="4 5"><path d="M16 238L255 126L494 238M16 174L255 287L494 174M49 105L255 202L460 105"/></g>
+<g filter="url(#shadow)"><use href="#layer" y="34"/><use href="#layer" y="8"/><use href="#tile" y="8" transform="translate(46 36) scale(.82)" stroke="#82abff" stroke-width="1.5" stroke-dasharray="5 6"/></g>
+<g filter="url(#shadow)"><use href="#shield" x="9" y="4" fill="#123bad"/><use href="#shield" fill="url(#blue)" stroke="#9bc1ff" stroke-width="3"/><use href="#shield" transform="translate(31 16) scale(.88)" stroke="#a9d8ff" stroke-opacity=".66" stroke-width="2"/><path d="M217 127L245 154L296 99" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g font-family="monospace" font-size="15" font-weight="bold" letter-spacing="1" filter="url(#shadow)">
+<rect x="17" y="84" width="118" height="46" rx="13" fill="white"/><circle cx="41" cy="107" r="6" fill="#0aa575"/><text x="58" y="112" fill="#087558">READ</text>
+<rect x="366" y="136" width="128" height="46" rx="13" fill="white"/><circle cx="390" cy="159" r="6" fill="#f58932"/><text x="407" y="164" fill="#ad4900">WRITE</text>
+</g></svg>

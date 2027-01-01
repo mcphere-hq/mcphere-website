@@ -109,3 +109,5 @@ html{scrollbar-gutter:stable}
 .elsewhere span{white-space:nowrap}
 .elsewhere a{color:var(--button);font-weight:inherit;text-decoration:underline;text-underline-offset:3px}
 .elsewhere a:hover{color:var(--hover)}
+
+.listing .post + .post{margin-top:32px}
