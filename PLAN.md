@@ -39,6 +39,7 @@ Track each WEB key on the [private website board](https://github.com/orgs/mcpher
 | [WEB-08](https://github.com/mcphere-hq/mcphere-website/issues/8) | Publication review | P1 | Done | Serve localized social cards in static HTML. Check both images and canonical URLs. |
 | [WEB-21](https://github.com/mcphere-hq/mcphere-website/issues/21) | Static homepage | P1 | In Progress | Align the bilingual product site with v0.2.0 and verify release and installation links. |
 | [WEB-22](https://github.com/mcphere-hq/mcphere-website/issues/22) | Static homepage | P1 | Tested locally | Compare OSS, Cloud and Enterprise. Both languages passed at five widths. Approved for publication. |
+| [WEB-24](https://github.com/mcphere-hq/mcphere-website/issues/24) | Static homepage | P1 | Tested locally | Previewed bilingual v0.3 labels, client formats and links at five widths. Wait for the published tag, live 0.3 guides and deployment approval. |
 
 ### Direct publication on 2027-01-01
 
