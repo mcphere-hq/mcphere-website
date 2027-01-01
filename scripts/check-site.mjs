@@ -64,7 +64,10 @@ try {
         'https://docs.mcphere.ru/' + lang + '/oss/0.1/installation/')
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       const links = await page.locator('a').evaluateAll(nodes => nodes.map(a => a.href))
+      const contacts = ['hello', 'support', 'security'].map(name => 'mailto:'+name+'@mcphere.ru')
+      assert.deepEqual(links.filter(link => link.startsWith('mailto:')), contacts)
       for (const link of links) {
+        if (contacts.includes(link)) continue
         const url = new URL(link)
         if (url.origin !== origin) {
           assert(['https://docs.mcphere.ru','https://github.com'].includes(url.origin), link)

@@ -18,7 +18,9 @@ try {
     async function check(lang, name) {
       await page.waitForLoadState('load')
       assert.equal(await page.locator('html').getAttribute('lang'), lang)
-      assert.deepEqual(await page.locator('.site-footer a').allTextContents(),
+      assert.deepEqual(await page.locator('.footer-contacts a').evaluateAll(links => links.map(a => [a.textContent, a.href])),
+        ['hello', 'support', 'security'].map(name => [name+'@mcphere.ru', 'mailto:'+name+'@mcphere.ru']))
+      assert.deepEqual(await page.locator('.footer-legal a').allTextContents(),
         ['© 2027 MCPHere', 'Apache License 2.0', lang === 'ru' ? 'Безопасность' : 'Security'])
       if (!release) assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/)
       else {

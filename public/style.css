@@ -138,6 +138,19 @@ h1{font-size:clamp(32px,10.6vw,57px);margin:18px 0}p,.demo p{font-size:16px}
 }
 .site-footer a:hover,.site-footer a:focus-visible { color:var(--button); text-decoration:underline; text-underline-offset:4px }
 .site-footer a:focus-visible { outline:2px solid var(--button); outline-offset:3px }
+.footer-contacts {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:16px 32px;
+  padding:22px 0;
+  border-bottom:1px solid var(--line);
+}
+.footer-contacts div { display:grid; justify-items:start; gap:4px }
+.footer-contacts a { color:var(--button); font-weight:550 }
+@media (max-width:760px) {
+  .footer-contacts { flex-direction:column }
+}
 .footer-legal { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; padding:20px 0 }
 .footer-legal a:first-child { margin-right:auto; display:flex; align-items:center; gap:10px; font-weight:450; color:var(--text) }
 @media (max-width:640px) {
