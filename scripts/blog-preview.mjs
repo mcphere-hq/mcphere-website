@@ -55,8 +55,7 @@ for(const [lang,{data,body}] of Object.entries(posts)){
       <link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
       ${blogStyle}<script defer src="/reading.js"></script></head>
       <body class="journal-page" id="top"><header>${menu}</header><main>${main}</main>
-      <footer class="wrap"><a href="${base}">MCPHere OSS</a>
-      <a href="https://docs.mcphere.ru/${lang}/">${en?'Documentation':'Документация'} ↗</a></footer></body></html>`
+      ${home.match(/<footer[\s\S]*?<\/footer>/)[0]}</body></html>`
   }
   const headings=[]
   const content=md.render(body.replace(/^\s*# [^\n]+\n/,'')).replace(/<h2>(.*?)<\/h2>/g,(_,name)=>{

@@ -33,6 +33,7 @@ def render(lang):
         html = html.replace('<html lang="ru">', '<html lang="en">')
         html = html.replace('href="/en/" lang="en">EN', 'href="/" lang="ru">RU')
         html = html.replace('docs.mcphere.ru/ru/', 'docs.mcphere.ru/en/')
+        html = html.replace('href="/"><img', 'href="/en/"><img')
     return re.sub(r' data-en="([^"]*)">([^<]*)', lambda m: '>' + m[1 if en else 2], html)
 
 

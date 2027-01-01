@@ -18,6 +18,8 @@ try {
     async function check(lang, name) {
       await page.waitForLoadState('load')
       assert.equal(await page.locator('html').getAttribute('lang'), lang)
+      assert.deepEqual(await page.locator('.site-footer a').allTextContents(),
+        ['© 2027 MCPHere', 'Apache License 2.0', lang === 'ru' ? 'Безопасность' : 'Security'])
       if (!release) assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/)
       else {
         const path = new URL(page.url()).pathname
