@@ -60,8 +60,11 @@ try {
       const path = lang === 'ru' ? '/' : '/en/'
       await page.goto(origin + path)
       assert.equal(await page.locator('html').getAttribute('lang'), lang)
+      assert.equal(await page.locator('[data-release]').getAttribute('href'),
+        'https://github.com/mcphere-hq/mcphere/releases/tag/v0.2.0')
+      assert.equal(await page.locator('[data-release]').innerText(), 'v0.2')
       assert.equal(await page.locator('[data-install]').getAttribute('href'),
-        'https://docs.mcphere.ru/' + lang + '/oss/0.1/installation/')
+        'https://docs.mcphere.ru/' + lang + '/oss/0.2/installation/')
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       const links = await page.locator('a').evaluateAll(nodes => nodes.map(a => a.href))
       const contacts = ['hello', 'support', 'security'].map(name => 'mailto:'+name+'@mcphere.ru')
