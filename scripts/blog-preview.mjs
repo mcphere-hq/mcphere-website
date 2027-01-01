@@ -33,6 +33,7 @@ for(const [lang,{data,body}] of Object.entries(posts)){
   const blog=base+'blog/',link=blog+slug+'/', label=en?'Blog':'Блог'
   const home=await readFile('public'+base+'index.html','utf8')
   const nav=home.match(/<nav[\s\S]*?<\/nav>/)[0].replace('href="#home"','href="'+base+'"')
+    .replace('href="#editions"','href="'+base+'#editions"')
     .replace('href="#compare"','href="'+base+'#compare"')
     .replace('<a id="lang"', '<a class="journal" aria-current="true" href="'+blog+'">'+label+'</a><a id="lang"')
   const title=esc(data.title), description=esc(data.description)

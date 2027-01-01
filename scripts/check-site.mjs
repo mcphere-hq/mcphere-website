@@ -66,6 +66,16 @@ try {
       assert.equal(await page.locator('[data-install]').getAttribute('href'),
         'https://docs.mcphere.ru/' + lang + '/oss/0.2/installation/')
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      const table = page.locator('#editions table')
+      assert.equal(await table.locator('thead th').count(), 4)
+      assert.equal(await table.locator('tbody th[scope="row"]').count(), 8)
+      assert.equal(await table.locator('tbody td').count(), 24)
+      const names = await table.locator('thead th').evaluateAll(cells => cells.slice(1).map(c => c.firstChild.textContent))
+      assert.deepEqual(names, lang === 'ru' ? ['Открытая', 'Облачная', 'Корпоративная'] : ['OSS', 'Cloud', 'Enterprise'])
+      const planned = lang === 'ru' ? 'В планах' : 'Planned'
+      assert.deepEqual(await table.locator('thead span').allTextContents(),
+        [lang === 'ru' ? 'Доступна' : 'Available', planned, planned])
+      assert(await table.locator('th,td').evaluateAll(cells => cells.every(c => c.scrollWidth <= c.clientWidth + 1)))
       const links = await page.locator('a').evaluateAll(nodes => nodes.map(a => a.href))
       const contacts = ['hello', 'support', 'security'].map(name => 'mailto:'+name+'@mcphere.ru')
       assert.deepEqual(links.filter(link => link.startsWith('mailto:')), contacts)
