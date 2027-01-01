@@ -8,6 +8,10 @@
 - Preview on mobile and desktop. Verify keyboard navigation, language switching, links and overflow. Check the generated output for unintended content.
 - Show a local preview before publication. Obtain explicit owner approval for repository creation, commit, push, DNS changes and deployment. Keep infrastructure changes separate from site content.
 
+## Release updates
+
+For each stable OSS release, including patches, follow the release checklist in PLAN.md. Show vMAJOR.MINOR on both homepages and link it to the exact published GitHub Latest tag. Keep claims, examples and installation links consistent with the release. Preserve dated articles and their historical version references.
+
 ## GitHub Projects
 
 Track website tasks on the [private Website board](https://github.com/orgs/mcphere-hq/projects/4/views/2) linked only to `mcphere-hq/mcphere-website`. Check the repository and board visibility before synchronization. Keep WEB keys, milestones, labels, priorities, status and evidence aligned with PLAN.md. Keep the OSS board separate.

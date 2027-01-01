@@ -1,5 +1,11 @@
 # Product website delivery plan
 
+## Checklist for every stable OSS release
+
+- Compare both homepages with [GitHub Latest](https://github.com/mcphere-hq/mcphere/releases/latest). Open or update a Website issue for the target tag.
+- Show vMAJOR.MINOR in the homepage label. Update the exact release tag in the link, summary, examples and affected metadata in Russian and English. Check that the installation links lead to live guides for the matching major.minor line in the selected language.
+- Preview both languages on mobile and desktop. After publication approval, deploy and verify the live pages and destinations. Record the tag, URLs and UTC check date before closing the issue.
+
 ## 1. Static homepage
 
 - Explain why two profiles for the same MCP server can require different permissions.
@@ -31,6 +37,7 @@ Track each WEB key on the [private website board](https://github.com/orgs/mcpher
 | [WEB-06](https://github.com/mcphere-hq/mcphere-website/issues/6) | Publication review | P0 | In Progress | After approval, publish the reviewed site. Verify HTTPS, canonical host and any approved www redirect including path and query preservation. |
 | [WEB-07](https://github.com/mcphere-hq/mcphere-website/issues/7) | Catalog integration | P1 | Todo | Agree on the public data contract. Test search, comparison, direct lookups, empty results and failures before enabling live results. |
 | [WEB-08](https://github.com/mcphere-hq/mcphere-website/issues/8) | Publication review | P1 | Done | Serve localized social cards in static HTML. Check both images and canonical URLs. |
+| [WEB-21](https://github.com/mcphere-hq/mcphere-website/issues/21) | Static homepage | P1 | In Progress | Align the bilingual product site with v0.2.0 and verify release and installation links. |
 
 ### Direct publication on 2027-01-01
 
