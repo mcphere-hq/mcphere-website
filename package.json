@@ -4,9 +4,13 @@
   "scripts": {
     "test": "python3 scripts/build.py --check && python3 scripts/test_social.py && node --check public/app.js && node scripts/check-site.mjs",
     "package:site": "npm test -- --export",
-    "preview": "python3 -m http.server 56810 --bind 127.0.0.1 --directory public"
+    "preview": "python3 -m http.server 56810 --bind 127.0.0.1 --directory public",
+    "preview:blog": "node scripts/blog-preview.mjs"
   },
   "devDependencies": {
-    "playwright": "1.66.1"
+    "highlight.js": "^11.13.0",
+    "markdown-it": "^15.3.0",
+    "playwright": "1.66.1",
+    "yaml": "^2.9.1"
   }
 }
