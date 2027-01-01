@@ -11,9 +11,9 @@ import { chromium } from 'playwright'
 
 const expected = [
   'index.html', 'en/index.html', 'app.js', 'style.css', 'stack.svg', 'mark.svg',
-  'apple-touch-icon.png', 'favicon.ico', 'product-en.png', 'product-ru.png'
+  'apple-touch-icon.png', 'favicon.ico', 'product-en.png', 'product-ru.png', 'robots.txt'
 ]
-const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css',
+const types = { txt: 'text/plain; charset=utf-8', html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css',
   xml: 'application/xml; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon' }
 const files = new Map()
 const digest = createHash('sha256')

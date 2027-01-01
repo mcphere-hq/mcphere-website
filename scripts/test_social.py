@@ -1,6 +1,7 @@
 """Validate the HTML that link crawlers see without running JavaScript."""
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.robotparser import RobotFileParser
 import struct
 import unittest
 
@@ -23,6 +24,19 @@ class Head(HTMLParser):
 
 
 class SocialTest(unittest.TestCase):
+    def test_preview_crawlers(self):
+        rules = Path(__file__).resolve().parents[1] / 'public' / 'robots.txt'
+        robots = RobotFileParser()
+        robots.parse(rules.read_text().splitlines())
+        for agent in ('facebookexternalhit/1.1', 'Facebot', 'meta-externalfetcher/1.1', 'Twitterbot/1.0'):
+            for path in (
+                '/', '/en/', '/product-ru.png', '/product-en.png',
+                '/blog/why-mcphere/', '/en/blog/why-mcphere/',
+                '/blog/why-mcphere/ru.png', '/blog/why-mcphere/en.png',
+            ):
+                with self.subTest(agent=agent, path=path):
+                    self.assertTrue(robots.can_fetch(agent, 'https://mcphere.ru' + path))
+
     def test_previews(self):
         public = Path(__file__).resolve().parents[1] / 'public'
         for path, lang, locale in [('', 'ru', 'ru_RU'), ('en/', 'en', 'en_US')]:
