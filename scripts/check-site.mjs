@@ -1,3 +1,7 @@
+import {addBlog} from './blog-package.mjs'
+import {dirname} from 'node:path'
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { lstat, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises'
@@ -10,7 +14,7 @@ const expected = [
   'apple-touch-icon.png', 'favicon.ico', 'product-en.png', 'product-ru.png'
 ]
 const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css',
-  svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon' }
+  xml: 'application/xml; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon' }
 const files = new Map()
 const digest = createHash('sha256')
 assert((await lstat('public')).isDirectory())
@@ -22,6 +26,10 @@ for (const name of expected.sort()) {
   assert(file.isFile() && file.nlink === 1 && file.size > 0, path)
   const data = await readFile(path)
   files.set('/' + name, data)
+}
+await addBlog(files)
+for (const [url, data] of [...files].sort(([a],[b])=>a<b?-1:a>b?1:0)) {
+  const name = url.slice(1)
   digest.update(name + '\0').update(createHash('sha256').update(data).digest())
 }
 console.log('Public files SHA-256:', digest.digest('hex'))
@@ -38,6 +46,10 @@ const external = new Set()
 const errors = []
 let browser
 try {
+  const result = await promisify(execFile)(process.execPath, ['scripts/check-blog-preview.mjs','--release'], {
+    env: {...process.env,PORT:String(server.address().port)}
+  })
+  console.log(result.stdout)
   browser = await chromium.launch()
   for (const width of [320, 390, 768, 1024, 1440]) {
     const page = await browser.newPage({viewport: {width, height: 900}})
@@ -96,6 +108,7 @@ try {
       await page.locator('.start').press('Enter')
       await page.waitForURL(origin + path + '#compare')
       const other = lang === 'ru' ? '/en/' : '/'
+      await page.waitForFunction(() => document.querySelector('#lang').hash === '#compare')
       await page.locator('#lang').press('Enter')
       await page.waitForURL(origin + other + '#compare')
       await page.reload()
@@ -124,8 +137,9 @@ try {
 // Export only the bytes served to the browser tests, never the source tree.
 if (process.argv.includes('--export')) {
   const output = await mkdtemp('dist/site-')
-  await mkdir(output + '/en')
+
   for (const [path, data] of files) {
+    await mkdir(dirname(output + path), {recursive:true})
     await writeFile(output + path, data, {flag: 'wx'})
   }
   console.log('Static site exported to', output)

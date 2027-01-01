@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import {mkdir} from 'node:fs/promises'
+
+const release = process.argv.includes('--release')
+const port = Number(process.env.PORT || 56814)
+const origin = 'http://127.0.0.1:' + port
+const out = release ? 'dist/publication-review' : 'dist/blog-review-' + port
+await mkdir(out, {recursive:true})
+const browser = await chromium.launch()
+const errors = []
+try {
+  for (const width of [320,390,768,1024,1440]) {
+    const page = await browser.newPage({viewport:{width,height:900}})
+    page.setDefaultTimeout(4000)
+    page.on('pageerror', e => errors.push(e.message))
+    page.on('response', r => {if (!r.ok() && r.status() !== 304) errors.push(r.url())})
+    async function check(lang, name) {
+      await page.waitForLoadState('load')
+      assert.equal(await page.locator('html').getAttribute('lang'), lang)
+      if (!release) assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/)
+      else {
+        const path = new URL(page.url()).pathname
+        assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://mcphere.ru'+path)
+        assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://mcphere.ru'+path)
+        assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'),'summary_large_image')
+        if (name!=='home') {
+          const image = await page.locator('meta[property="og:image"]').getAttribute('content')
+          assert.equal(image,'https://mcphere.ru/blog/why-mcphere/'+lang+'.png')
+          assert.equal(await page.locator('time').count(),1)
+          assert.equal(await page.locator('link[hreflang]').count(),2)
+        }
+        if(width===320 && name==='home') {
+          for (const route of ['/sitemap.xml', ...(lang==='ru'?['/blog/rss.xml']:['/en/blog/rss.xml'])]) {
+            const response = await page.request.get(origin+route)
+            assert(response.ok())
+            const xml = await response.text()
+            assert(await page.evaluate(text => !new DOMParser().parseFromString(text,'application/xml').querySelector('parsererror'),xml))
+            assert(xml.includes('why-mcphere/'))
+          }
+        }
+      }
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url()+' '+width)
+      assert(await page.evaluate(() => Array.from(document.images).every(i => i.naturalWidth)))
+      if ([390,1440].includes(width)) {
+        const path = out+'/'+lang+'-'+name+'-'+width+'.png'
+        if(name==='home') await page.locator('.recent').screenshot({path})
+        else await page.screenshot({path,fullPage:name==='blog'})
+      }
+    }
+    for (const lang of ['ru','en']) {
+      const base = origin+(lang==='ru'?'/':'/en/')
+      await page.goto(base)
+      await check(lang,'home')
+      const homePost = await page.locator('.recent .post').getAttribute('href')
+      await page.locator('.journal').press('Enter')
+      await page.waitForURL(base+'blog/')
+      await check(lang,'blog')
+      const post = page.locator('.post')
+      assert.equal(await post.getAttribute('href'), homePost)
+      await post.press('Enter')
+      await page.waitForURL(base+'blog/*/')
+      await check(lang,'article')
+      const desktop = width>980
+      if(!desktop) await page.locator('summary').press('Enter')
+      await page.locator(desktop?'.toc a':'.contents a').first().press('Enter')
+      await page.waitForURL('**/#section-1')
+      if(desktop) await page.locator('.toc [aria-current="location"][href="#section-1"]').waitFor()
+      await page.locator('#lang').press('Enter')
+      await page.waitForURL(origin+(lang==='ru'?'/en/':'/')+'blog/*/')
+      assert.equal(await page.locator('html').getAttribute('lang'), lang==='ru'?'en':'ru')
+    }
+    await page.close()
+    console.log(width,'RU/EN passed')
+  }
+  // Render review-only social cards without changing the article or the public export.
+  if (!release) for (const lang of ['ru','en']) {
+    const page = await browser.newPage({viewport:{width:1200,height:630}})
+    await page.goto(origin+(lang==='ru'?'/':'/en/')+'blog/')
+    await page.locator('.post').click()
+    await page.locator('.lead').waitFor()
+    await page.addStyleTag({content:`
+      html{scrollbar-gutter:auto}
+      header{position:absolute;top:44px;left:64px;z-index:1;border:0!important}
+      nav .brand{font-size:36px;gap:14px}
+      .brand img{width:50px;height:50px}
+      nav a:not(.brand),.back,.meta,.lead p,.story,footer{display:none!important}
+      .lead .wrap{height:630px;width:1080px;grid-template-columns:55% 45%;gap:0;padding:60px 0 0}
+      .lead h1{font-size:62px;line-height:1.12;letter-spacing:-.04em}
+      .lead:after{content:"mcphere.ru/blog";position:absolute;bottom:48px;left:64px;color:var(--button);font-size:26px;font-weight:600}
+    `})
+    await page.screenshot({path:out+'/'+lang+'-cover.png'})
+    await page.close()
+  }
+  assert.deepEqual(errors,[])
+} finally {
+  await browser.close()
+}
