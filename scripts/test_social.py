@@ -31,6 +31,8 @@ class SocialTest(unittest.TestCase):
         for agent in ('facebookexternalhit/1.1', 'Facebot', 'meta-externalfetcher/1.1', 'Twitterbot/1.0'):
             for path in (
                 '/', '/en/', '/product-ru.png', '/product-en.png',
+                '/blog/connection-profiles/', '/en/blog/connection-profiles/',
+                '/blog/connection-profiles/ru.png', '/blog/connection-profiles/en.png',
                 '/blog/why-mcphere/', '/en/blog/why-mcphere/',
                 '/blog/why-mcphere/ru.png', '/blog/why-mcphere/en.png',
             ):

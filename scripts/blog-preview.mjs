@@ -40,7 +40,7 @@ for(const [lang,{data,body}] of Object.entries(posts)){
     .replace('href="#compare"','href="'+base+'#compare"')
     .replace('<a id="lang"', '<a class="journal" aria-current="true" href="'+blog+'">'+label+'</a><a id="lang"')
   const title=esc(data.title), description=esc(data.description)
-  const img=slug==='why-mcphere'
+  const img=slug!=='verified-permissions'
     ? '<img width="580" height="460" src="/stack.svg" alt="">'
     : '<img width="510" height="340" src="/permissions.svg" alt="'+(en?'Checking read and write permissions':'Проверка прав чтения и записи')+'">'
   const category=!en && data.category==='Engineering'?'Инженерия':esc(data.category)
@@ -110,7 +110,7 @@ for(const items of Object.values(entries)){
 console.log(root)
 if(!release && !process.argv.includes('--build-only')){
   const port=process.env.PORT||'56814'
-  console.log('http://127.0.0.1:'+port+'/blog/'+slug+'/')
+  console.log('http://127.0.0.1:'+port+'/blog/'+slugs[0]+'/')
   const server=spawn('python3',['-m','http.server',port,'--bind','127.0.0.1','--directory',root],{stdio:'inherit'})
   for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.kill(signal))
   server.on('exit',code=>{process.exitCode=code||0})

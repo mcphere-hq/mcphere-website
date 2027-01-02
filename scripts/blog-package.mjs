@@ -31,7 +31,19 @@ export async function addBlog(files) {
       assert.equal(bytes.readUInt32BE(16),1200)
       assert.equal(bytes.readUInt32BE(20),630)
     } else {
-      assert.doesNotMatch(bytes.toString(),/noindex|Черновик<|>Draft<|localhost|127\.0\.0\.1|\/drafts\//i)
+      let html = bytes.toString()
+      if (['blog/connection-profiles/index.html','en/blog/connection-profiles/index.html'].includes(name)) {
+        // Only the four literal demo URLs in code samples may use loopback.
+        const examples = []
+        html = html.replace(/<code(?: class="[^"]*")?>([^<]*)<\/code>/g, (block, text) =>
+          block.replace(text, text.replace(/http:\/\/127\.0\.0\.1:8080\/(?:mcp(?=&quot;)|$)/g, url => {
+            examples.push(url)
+            return '[demo URL]'
+          })))
+        const demo = 'http://127.0.0.1:8080/'
+        assert.deepEqual(examples, [demo, ...Array(3).fill(demo+'mcp')])
+      }
+      assert.doesNotMatch(html,/noindex|Черновик<|>Draft<|localhost|127\.0\.0\.1|\/drafts\//i)
     }
     files.set('/'+name,bytes)
   }
