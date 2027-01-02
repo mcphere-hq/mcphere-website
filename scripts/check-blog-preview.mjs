@@ -21,6 +21,17 @@ try {
     page.on('response', r => {if (!r.ok() && r.status() !== 304) errors.push(r.url())})
     async function check(lang, name) {
       await page.waitForLoadState('load')
+      const guide = page.locator('header [data-guide]')
+      assert.equal(await guide.getAttribute('href'), 'https://docs.mcphere.ru/'+lang+'/')
+      assert.equal(await guide.locator('svg[aria-hidden="true"]').count(), 1)
+      assert.equal(await guide.isVisible(), width > 950)
+      if (width > 950) {
+        const label = lang === 'ru' ? 'Документация' : 'Documentation'
+        assert.equal(await page.getByRole('link',{name:label,exact:true}).and(guide).count(), 1)
+        const text = await guide.locator('span').boundingBox()
+        const icon = await guide.locator('svg').boundingBox()
+        assert(icon.x > text.x + text.width && Math.abs(icon.y + icon.height/2 - text.y - text.height/2) < 1)
+      }
       assert.equal(await page.locator('html').getAttribute('lang'), lang)
       assert.equal(await page.locator('link[href^="/style.css"]').getAttribute('href'), '/style.css?v='+styleVersion)
       assert.equal(await page.locator('.footer-contacts').evaluate(el => getComputedStyle(el).display), 'flex')
