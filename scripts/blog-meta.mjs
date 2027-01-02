@@ -6,7 +6,7 @@ const escape = new MarkdownIt().utils.escapeHtml
 const origin = 'https://mcphere.ru'
 export const firstPost = 'why-mcphere'
 // Newest first. Only these reviewed bilingual pairs may enter the public export.
-export const published = ['connection-profiles', 'verified-permissions', firstPost]
+export const published = ['bilingual-search', 'connection-profiles', 'verified-permissions', firstPost]
 assert.equal(new Set(published).size, published.length)
 
 export function readPost(raw, lang, slug, release) {
