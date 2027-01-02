@@ -39,7 +39,9 @@ Track each WEB key on the [private website board](https://github.com/orgs/mcpher
 | [WEB-08](https://github.com/mcphere-hq/mcphere-website/issues/8) | Publication review | P1 | Done | Serve localized social cards in static HTML. Check both images and canonical URLs. |
 | [WEB-21](https://github.com/mcphere-hq/mcphere-website/issues/21) | Static homepage | P1 | In Progress | Align the bilingual product site with v0.2.0 and verify release and installation links. |
 | [WEB-22](https://github.com/mcphere-hq/mcphere-website/issues/22) | Static homepage | P1 | Tested locally | Compare OSS, Cloud and Enterprise. Both languages passed at five widths. Approved for publication. |
-| [WEB-24](https://github.com/mcphere-hq/mcphere-website/issues/24) | Static homepage | P1 | Tested locally | Previewed bilingual v0.3 labels, client formats and links at five widths. Wait for the published tag, live 0.3 guides and deployment approval. |
+| [WEB-24](https://github.com/mcphere-hq/mcphere-website/issues/24) | Static homepage | P1 | Done | [Deployment](https://github.com/mcphere-hq/mcphere-website/actions/runs/53196267704) verified on 2027-01-01 UTC. Both homepages link to v0.3.0 and localized 0.3 guides. All 27 public files matched. |
+| [WEB-26](https://github.com/mcphere-hq/mcphere-website/issues/26) | Static homepage | P1 | Done | Published on 2027-01-02 UTC. Verified v0.4, the exact release and both installation links at 390 and 1440 px. |
+| [WEB-29](https://github.com/mcphere-hq/mcphere-website/issues/29) | Static homepage | P1 | Done | [Published cfb7f5d](https://github.com/mcphere-hq/mcphere-website/actions/runs/53259768728) on 2027-01-02 UTC. Verified both locales, v0.5.0 links, 0.5 installation guides and all 31 live files. |
 
 ### Direct publication on 2027-01-01
 
