@@ -61,10 +61,10 @@ try {
       await page.goto(origin + path)
       assert.equal(await page.locator('html').getAttribute('lang'), lang)
       assert.equal(await page.locator('[data-release]').getAttribute('href'),
-        'https://github.com/mcphere-hq/mcphere/releases/tag/v0.3.0')
-      assert.equal(await page.locator('[data-release]').innerText(), 'v0.3')
+        'https://github.com/mcphere-hq/mcphere/releases/tag/v0.4.0')
+      assert.equal(await page.locator('[data-release]').innerText(), 'v0.4')
       assert.equal(await page.locator('[data-install]').getAttribute('href'),
-        'https://docs.mcphere.ru/' + lang + '/oss/0.3/installation/')
+        'https://docs.mcphere.ru/' + lang + '/oss/0.4/installation/')
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       const table = page.locator('#editions table')
       assert.equal(await table.locator('thead th').count(), 4)
