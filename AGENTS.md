@@ -10,6 +10,8 @@
 
 ## Release updates
 
+Record the verified tag, deployment and both live URLs in PLAN.md and the matching issue. Before closing the task, check staged, unstaged and untracked files for release work. Verify approved signed commits on the remote branch and their CI. Report pending local evidence and preserve unrelated changes.
+
 For each stable OSS release, including patches, follow the release checklist in PLAN.md. Show vMAJOR.MINOR on both homepages and link it to the exact published GitHub Latest tag. Keep claims, examples and installation links consistent with the release. Preserve dated articles and their historical version references.
 
 ## GitHub Projects
