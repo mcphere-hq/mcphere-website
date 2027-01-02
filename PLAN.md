@@ -42,6 +42,7 @@ Track each WEB key on the [private website board](https://github.com/orgs/mcpher
 | [WEB-24](https://github.com/mcphere-hq/mcphere-website/issues/24) | Static homepage | P1 | Done | [Deployment](https://github.com/mcphere-hq/mcphere-website/actions/runs/53196267704) verified on 2027-01-01 UTC. Both homepages link to v0.3.0 and localized 0.3 guides. All 27 public files matched. |
 | [WEB-26](https://github.com/mcphere-hq/mcphere-website/issues/26) | Static homepage | P1 | Done | Published on 2027-01-02 UTC. Verified v0.4, the exact release and both installation links at 390 and 1440 px. |
 | [WEB-29](https://github.com/mcphere-hq/mcphere-website/issues/29) | Static homepage | P1 | Done | [Published cfb7f5d](https://github.com/mcphere-hq/mcphere-website/actions/runs/53259768728) on 2027-01-02 UTC. Verified both locales, v0.5.0 links, 0.5 installation guides and all 31 live files. |
+| [WEB-31](https://github.com/mcphere-hq/mcphere-website/issues/31) | Static homepage | P1 | Done | Verified [Russian](https://mcphere.ru/) and [English](https://mcphere.ru/en/) homepages over HTTPS on 2027-01-02 UTC at 390 and 1440 pixels. Both show v0.6, link to v0.6.0 and open the matching 0.6 installation guide. [Deployment](https://github.com/mcphere-hq/mcphere-website/actions/runs/53280061042) published signed commit 76a4320. Both homepages, blog indexes and social cards matched the reviewed files. The www redirect preserved the path and query. |
 
 ### Direct publication on 2027-01-01
 
